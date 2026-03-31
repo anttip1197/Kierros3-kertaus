@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Formats & Dates – Kertaus</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface2: #f3f0eb;
+  --border: #e2ddd5;
+  --text: #2c2418;
+  --text-dim: #8c8070;
+  --accent: #b44d2d;
+  --accent-light: rgba(180,77,45,0.08);
+  --green: #3a7d44;
+  --green-bg: rgba(58,125,68,0.08);
+  --red: #c0392b;
+  --red-bg: rgba(192,57,43,0.07);
+  --blue: #2d6a9f;
+  --blue-bg: rgba(45,106,159,0.07);
+  --yellow: #b8860b;
+  --yellow-bg: rgba(184,134,11,0.08);
+  --purple: #6b4c9a;
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Source Serif 4', Georgia, serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: var(--serif);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 3rem 0 2rem;
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  font-family: var(--mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.5px;
+}
+
+header p {
+  color: var(--text-dim);
+  font-size: 1rem;
+}
+
+/* Score bar */
+.score-bar {
+  position: sticky; top:0; z-index:100;
+  background: var(--bg);
+  border-bottom: 2px solid var(--border);
+  padding: 0.6rem 0;
+}
+
+.score-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.score-chip {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.score-chip b { color: var(--accent); font-size: 1rem; }
+
+.progress-track {
+  flex: 1;
+  max-width: 240px;
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.4s;
+}
+
+/* Nav tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 2.5rem;
+  overflow-x: auto;
+}
+
+.tab {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  padding: 0.7rem 1.2rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  white-space: nowrap;
+  color: var(--text-dim);
+  transition: all 0.2s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Sections */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Teach block */
+.teach {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.teach h2 {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.teach h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+  color: var(--text);
+}
+
+.teach p, .teach ul {
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+
+.teach ul {
+  padding-left: 1.5rem;
+}
+
+.teach li {
+  margin-bottom: 0.3rem;
+}
+
+pre.ex {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  color: var(--text);
+}
+
+.label-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 4px;
+  margin-right: 0.3rem;
+}
+
+.tag-ok { background: var(--green-bg); color: var(--green); }
+.tag-err { background: var(--red-bg); color: var(--red); }
+.tag-tip { background: var(--blue-bg); color: var(--blue); }
+.tag-warn { background: var(--yellow-bg); color: var(--yellow); }
+
+.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 600px) {
+  .side-by-side { grid-template-columns: 1fr; }
+}
+
+.sbs-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.sbs-box.ok { border-left: 3px solid var(--green); }
+.sbs-box.err { border-left: 3px solid var(--red); }
+
+.arrow-flow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.arrow-flow .step {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+}
+
+.arrow-flow .arr { color: var(--accent); font-weight: 700; }
+
+/* Quiz card */
+.qcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+  transition: border-color 0.3s;
+}
+
+.qcard.correct { border-color: var(--green); }
+.qcard.wrong { border-color: var(--red); }
+
+.q-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.q-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.q-pts {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--yellow);
+}
+
+.q-text {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.q-multi-note {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--blue);
+  margin-bottom: 0.6rem;
+}
+
+.opts { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.opt {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 0.9rem;
+}
+
+.opt:hover:not(.locked) { border-color: var(--accent); background: var(--accent-light); }
+.opt.sel { border-color: var(--accent); background: var(--accent-light); }
+.opt.locked { cursor: default; }
+.opt.c-ok { border-color: var(--green); background: var(--green-bg); }
+.opt.c-no { border-color: var(--red); background: var(--red-bg); }
+
+.dot {
+  width: 16px; height: 16px; margin-top: 3px;
+  border: 2px solid var(--border); border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.chk {
+  width: 16px; height: 16px; margin-top: 3px;
+  border: 2px solid var(--border); border-radius: 3px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  font-size: 10px; font-weight: 700;
+}
+
+.opt.sel .dot { border-color: var(--accent); }
+.opt.sel .dot::after { content:''; width:7px; height:7px; background:var(--accent); border-radius:50%; }
+.opt.sel .chk { border-color: var(--accent); color: var(--accent); }
+.opt.sel .chk::after { content:'✓'; }
+
+.opt.c-ok .dot { border-color: var(--green); }
+.opt.c-ok .dot::after { content:''; width:7px; height:7px; background:var(--green); border-radius:50%; }
+.opt.c-ok .chk { border-color: var(--green); color:var(--green); }
+.opt.c-ok .chk::after { content:'✓'; }
+.opt.c-no .dot { border-color: var(--red); }
+.opt.c-no .chk { border-color: var(--red); }
+
+.opt code {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.check-btn {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1.3rem;
+  cursor: pointer;
+  margin-top: 0.75rem;
+  transition: opacity 0.2s;
+}
+
+.check-btn:hover { opacity: 0.85; }
+.check-btn:disabled { opacity: 0.3; cursor: default; }
+
+.expl {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  display: none;
+}
+
+.expl.vis { display: block; }
+.expl.e-ok { background: var(--green-bg); border-left: 3px solid var(--green); color: var(--green); }
+.expl.e-no { background: var(--red-bg); border-left: 3px solid var(--red); color: var(--red); }
+
+/* Code reveal */
+.code-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.code-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.code-card .desc { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 0.75rem; }
+
+.reveal-btn {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reveal-btn:hover { background: var(--accent-light); }
+
+.hidden-block { display: none; }
+.hidden-block.vis { display: block; }
+
+/* Drag-drop matching */
+.match-exercise {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.match-exercise h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  font-size: 0.88rem;
+  margin-bottom: 0.75rem;
+}
+
+.match-left {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 0.4rem 0;
+}
+
+.match-arrow { color: var(--text-dim); }
+
+.match-select {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.match-select.m-ok { border-color: var(--green); background: var(--green-bg); }
+.match-select.m-no { border-color: var(--red); background: var(--red-bg); }
+
+/* Fill-in */
+.fill-input {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface2);
+  color: var(--text);
+  width: 100%;
+  max-width: 350px;
+}
+
+.fill-input.f-ok { border-color: var(--green); background: var(--green-bg); }
+.fill-input.f-no { border-color: var(--red); background: var(--red-bg); }
+
+.fill-feedback {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+  min-height: 1.2em;
+}
+
+.fill-feedback.fb-ok { color: var(--green); }
+.fill-feedback.fb-no { color: var(--red); }
+
+/* Reset */
+.reset-btn {
+  display: block;
+  margin: 2.5rem auto;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.6rem 2rem;
+  cursor: pointer;
+}
+
+.reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* Separator */
+.sep {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 2rem 0;
+}
+
+/* Task description in code cards */
+.task-desc {
+  font-size: 0.88rem;
+  color: var(--text);
+  background: var(--blue-bg);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 6px 6px 0;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.85rem;
+  line-height: 1.6;
+}
+
+.task-desc b { color: var(--blue); }
+.task-desc code { font-family: var(--mono); font-size: 0.82rem; background: rgba(45,106,159,0.12); padding: 0 3px; border-radius: 3px; }
+
+/* Step-by-step explanation */
+.steps-block {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.steps-title {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  background: var(--surface2);
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+
+.steps-list {
+  margin: 0;
+  padding: 0.75rem 1rem 0.75rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.steps-list li {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.steps-list li code {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+
+<div class="score-bar">
+  <div class="score-inner">
+    <div class="score-chip">Pisteet: <b id="sc">0</b> / <b id="mx">0</b></div>
+    <div class="progress-track"><div class="progress-fill" id="pb" style="width:0%"></div></div>
+    <div class="score-chip">Vastattu: <b id="ac">0</b> / <b id="tq">0</b></div>
+  </div>
+</div>
+
+<div class="container">
+
+<header>
+  <h1>// kertaussivu</h1>
+  <p>Data Formats &amp; Dates — selitykset, esimerkit ja harjoitukset</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<button class="reset-btn" onclick="resetAll()">↻ Aloita alusta</button>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+
+const sections = [
+  {
+    id: "csv", label: "CSV",
+    teach: `
+<h2>📄 CSV – Comma-Separated Values</h2>
+
+<h3>Mikä CSV on?</h3>
+<p>CSV on yksinkertainen tekstitiedostomuoto, jossa jokainen <b>rivi</b> on yksi tietue ja sarakkeet erotetaan <b>erotinmerkillä</b> (yleensä pilkku <code>,</code> tai puolipiste <code>;</code>).</p>
+
+<div class="side-by-side">
+<div class="sbs-box ok"><b>CSV-tiedosto:</b><br>Nimi,Ikä,Kaupunki<br>Anna,28,Helsinki<br>Matti,35,Tampere</div>
+<div class="sbs-box ok"><b>Taulukko:</b><br>| Nimi  | Ikä | Kaupunki  |<br>|-------|-----|-----------|<br>| Anna  | 28  | Helsinki  |<br>| Matti | 35  | Tampere   |</div>
+</div>
+
+<h3>Pythonin csv-kirjasto</h3>
+<p>Kaksi tapaa lukea:</p>
+<pre class="ex"># csv.reader – palauttaa listat
+import csv
+with open("data.csv") as f:
+    reader = csv.reader(f, delimiter=',')
+    for row in reader:
+        print(row[0], row[1])  # indeksillä</pre>
+
+<pre class="ex"># csv.DictReader – palauttaa sanakirjat
+import csv
+with open("data.csv") as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        print(row["Nimi"], row["Ikä"])  # sarakkeen nimellä</pre>
+
+<p><span class="label-tag tag-tip">VINKKI</span> DictReader on kätevämpi, koska voit viitata sarakkeisiin nimellä etkä muista indeksinumeroita.</p>
+
+<h3>Tyypilliset sudenkuopat</h3>
+<ul>
+<li><b>Erotin:</b> Suomalaisissa CSV-tiedostoissa käytetään usein puolipistettä <code>;</code> koska pilkku on desimaalimerkki.</li>
+<li><b>Tyhjät arvot:</b> Sarake voi olla tyhjä → <code>"Anna";;Helsinki</code> → keskimmäinen on <code>""</code>.</li>
+<li><b>Hierarkia:</b> CSV:ssä ei voi esittää sisäkkäistä dataa (vs. JSON).</li>
+</ul>
+
+<h3>Rautalankaesimerkki: rivien lukeminen pareittain</h3>
+<p>FIFA-tehtävässä datasta luettiin <b>kaksi riviä kerrallaan</b>, koska jokainen ottelu koostui kahdesta rivistä:</p>
+<pre class="ex">for rivi1 in reader:        # 1. rivi → joukkue A
+    rivi2 = next(reader)    # 2. rivi → joukkue B
+    # Nyt rivi1 ja rivi2 ovat saman ottelun tiedot</pre>
+<p><span class="label-tag tag-warn">HUOM</span> <code>next(reader)</code> hakee seuraavan rivin manuaalisesti ilman, että for-silmukka etenee.</p>
+
+<h3>Rautalankaesimerkki: puuttuvien arvojen käsittely</h3>
+<pre class="ex"># Tyhjien kenttien ohittaminen keskiarvossa
+arvo_str = rivi.get("sarake", "").strip()
+if arvo_str != "":
+    luku = float(arvo_str)
+    summa += luku
+    laskuri += 1
+# Keskiarvo = summa / laskuri (ei koko rivimäärä!)</pre>
+    `,
+    quizzes: [
+      {
+        id:"csv1", q:"Mistä sanoista CSV tulee?",
+        opts:["Comma-Separated Values","Common String Values","Column-Standard Values","Comma-Separated Variables"],
+        ans:[0], exp:"CSV = Comma-Separated Values eli pilkuilla erotetut arvot."
+      },
+      {
+        id:"csv2", q:"Mikä on laillinen CSV-rivi nimelle, iälle ja kaupungille?",
+        opts:["{John, 25, New York}","[John: 25: New York]","John,25,New York","[John,25,New York]"],
+        ans:[2], exp:"CSV-rivissä arvot erotetaan pilkulla ilman sulkuja."
+      },
+      {
+        id:"csv3", q:"Mikä on CSV:n selkein rajoite verrattuna JSONiin?",
+        opts:["CSV vaatii enemmän tilaa","CSV on hankalampaa ihmiselle lukea","CSV:tä on vaikea avata Excelissä","CSV sopii huonosti hierarkkiseen dataan"],
+        ans:[3], exp:"CSV on 2D-taulukko — se ei tue sisäkkäisiä rakenteita kuten JSON."
+      },
+      {
+        id:"csv4", q:"Millä csv.DictReader-parametrilla vaihdetaan erotinmerkki puolipisteeksi?",
+        opts:["separator=';'","split=';'","delimiter=';'","divider=';'"],
+        ans:[2], exp:"csv.DictReader(f, delimiter=';') — parametri on nimeltään delimiter."
+      },
+      {
+        id:"csv5", q:"Mitä csv.reader palauttaa kustakin rivistä?",
+        opts:["merkkijonon","listan (list)","sanakirjan (dict)","tuplen"],
+        ans:[1], exp:"csv.reader palauttaa jokaisen rivin Python-listana, jossa arvot ovat merkkijonoja."
+      }
+    ],
+    extras: [
+      {
+        type:"fill",
+        id:"csv_fill1",
+        q:'CSV-rivillä <code>"Anna",28,"Helsinki"</code> — montako saraketta siinä on?',
+        answer:"3",
+        hint:"Laske pilkuilla erotetut arvot."
+      },
+      {
+        type:"fill",
+        id:"csv_fill2",
+        q:'Mikä funktio hakee seuraavan rivin manuaalisesti csv.reader-iteraattorista?',
+        answer:"next",
+        hint:"Pythonin sisäänrakennettu funktio iteraattoreille."
+      },
+      {
+        type:"match",
+        id:"csv_match1",
+        q:"Yhdistä csv-funktio oikeaan kuvaukseen:",
+        pairs:[
+          {left:"csv.reader(f)", right:"Palauttaa rivit listoina"},
+          {left:"csv.DictReader(f)", right:"Palauttaa rivit sanakirjoina"},
+          {left:"csv.writer(f)", right:"Kirjoittaa rivejä CSV-tiedostoon"},
+        ],
+        shuffledRight:["Palauttaa rivit sanakirjoina","Kirjoittaa rivejä CSV-tiedostoon","Palauttaa rivit listoina"]
+      }
+    ],
+    code: [
+      {
+        title: "csv_stats() — rivit ja sarakkeet",
+        task: `<b>Tehtävä:</b> Kirjoita funktio <code>csv_stats(filename, delimiter=',')</code>, joka tulostaa CSV-tiedoston rivien ja sarakkeiden lukumäärän.<br><br>
+<b>Esimerkki:</b> Jos tiedosto <code>data.csv</code> näyttää tältä:<br>
+<code>Nimi,Ikä,Kaupunki</code><br>
+<code>Anna,28,Helsinki</code><br>
+<code>Matti,35,Tampere</code><br><br>
+Kutsulla <code>csv_stats("data.csv")</code> tulostuu: <code>Tiedostossa 'data.csv' on 3 riviä ja 3 saraketta</code>`,
+        code: `import csv\n\ndef csv_stats(filename, delimiter=','):\n    row_count = 0\n    col_count = 0\n    with open(filename, newline='') as f:\n        reader = csv.reader(f, delimiter=delimiter)\n        for row in reader:\n            if row_count == 0:\n                col_count = len(row)\n            row_count += 1\n    print(f"Tiedostossa '{filename}' on "\n          f"{row_count} riviä ja {col_count} saraketta")`,
+        steps: [
+          "Avataan tiedosto <code>with open(...) as f</code> — <code>newline=''</code> estää csv-kirjastoa hämmentymästä Windows-rivinvaihdoista.",
+          "<code>csv.reader(f, delimiter=delimiter)</code> luo iteraattorin, joka palauttaa jokaisen rivin listana.",
+          "<code>if row_count == 0</code> tarkoittaa: vain ensimmäinen rivi (otsikkorivi) — siitä luetaan sarakkeiden määrä <code>len(row)</code>.",
+          "Joka kierroksella <code>row_count += 1</code>, joten lopuksi se on rivin kokonaismäärä (otsikot mukaan).",
+          "Tulostetaan f-string kahdella rivillä — Python sallii merkkijonon jakamisen ilman <code>+</code> kun molemmat ovat sulkujen sisällä."
+        ]
+      },
+      {
+        title: "Liikennedatan keskiarvot",
+        task: `<b>Tehtävä:</b> Sinulle annetaan puolipisteellä erotettu CSV-tiedosto, jossa sarakkeiden nimet ovat tuntivälyjä kuten <code>08_09</code>, <code>09_10</code> jne. Jokaisella rivillä on mittausaseman liikennemäärät kultakin tunnilta — jotkut kentät voivat olla tyhjiä. Laske ja tulosta jokaisen tunnin <b>keskiarvo kahdella desimaalilla</b>.<br><br>
+<b>Esimerkki rivistä:</b><br>
+<code>asema;00_01;01_02;...</code><br>
+<code>A;12;;</code> (02_03 tyhjä → ei lasketa mukaan)<br><br>
+Tulos: <code>00-01: 12.00</code>`,
+        code: `import csv, sys\n\ntunnit = [f"{i:02d}_{i+1:02d}" for i in range(24)]\nsummat = {t: 0.0 for t in tunnit}\nlaskurit = {t: 0 for t in tunnit}\n\nwith open(sys.argv[1], newline='', encoding='utf-8') as f:\n    for rivi in csv.DictReader(f, delimiter=';'):\n        for t in tunnit:\n            val = rivi.get(t, '').strip()\n            if val:\n                summat[t] += float(val)\n                laskurit[t] += 1\n\nfor t in tunnit:\n    if laskurit[t] > 0:\n        print(f"{t.replace('_','-')}: {summat[t]/laskurit[t]:.2f}")`,
+        steps: [
+          "<code>tunnit = [f\"{i:02d}_{i+1:02d}\" for i in range(24)]</code> — lista comprehension luo tunnuslistat <code>00_01</code>…<code>23_24</code>. <code>:02d</code> pakottaa kaksinumeroisuuden (esim. <code>08</code> ei <code>8</code>).",
+          "<code>summat</code> ja <code>laskurit</code> ovat sanakirjoja joissa avaimena tunnus ja arvona nolla. Näin voidaan summailla suoraan avaimella.",
+          "<code>csv.DictReader(f, delimiter=';')</code> — koska tiedosto käyttää puolipistettä erottimena (suomalaistyylinen CSV).",
+          "<code>rivi.get(t, '').strip()</code> — <code>get</code> palauttaa <code>''</code> jos saraketta ei ole lainkaan, <code>strip()</code> poistaa välilyönnit/rivinvaihdot. <code>if val</code> on True vain kun arvo ei ole tyhjä.",
+          "Lopussa <code>if laskurit[t] > 0</code> estää jaon nollalla tunneilta, joilta ei ole lainkaan dataa.",
+          "<code>t.replace('_', '-')</code> muuttaa <code>08_09</code> → <code>08-09</code> tulostusta varten."
+        ]
+      }
+    ]
+  },
+
+  {
+    id: "json", label: "JSON",
+    teach: `
+<h2>📦 JSON – JavaScript Object Notation</h2>
+
+<h3>Rakennuspalikat</h3>
+<p>JSON koostuu kahdesta rakenteesta:</p>
+<div class="side-by-side">
+<div class="sbs-box ok"><b>Objekti</b> <code>{}</code><br>Avain-arvo-pareja:<br><code>{"nimi": "Anna", "ikä": 28}</code></div>
+<div class="sbs-box ok"><b>Taulukko</b> <code>[]</code><br>Järjestetty lista:<br><code>[1, 2, "kolme", true]</code></div>
+</div>
+
+<p>Arvotyypit: <code>string</code>, <code>number</code>, <code>boolean</code> (true/false), <code>null</code>, <code>object</code>, <code>array</code>.</p>
+
+<h3>Oikein vs. väärin</h3>
+<div class="side-by-side">
+<div class="sbs-box ok"><span class="label-tag tag-ok">OK</span><br><code>{"nimi": "Bob"}</code><br>→ Avaimet AINA lainausmerkeissä<br>→ Aaltosulkeet objektille</div>
+<div class="sbs-box err"><span class="label-tag tag-err">VÄÄRIN</span><br><code>{nimi: "Bob"}</code><br>→ Avain ilman lainausmerkkejä<br><code>{'nimi': 'Bob'}</code><br>→ Yksinkertaiset lainausmerkit</div>
+</div>
+
+<h3>Sisäkkäinen rakenne (hierarkia)</h3>
+<pre class="ex">{
+  "opiskelija": {
+    "nimi": "Anna",
+    "kurssit": ["Python", "Tietorakenteet"],
+    "osoite": {
+      "katu": "Mannerheimintie 1",
+      "kaupunki": "Helsinki"
+    }
+  }
+}</pre>
+<p><span class="label-tag tag-tip">VINKKI</span> Tätä hierarkiaa EI voi esittää CSV:llä — tämä on JSON:n suurin etu.</p>
+
+<h3>Python: json-kirjasto</h3>
+<pre class="ex">import json
+
+# Luku tiedostosta → Python-sanakirja
+with open("data.json") as f:
+    data = json.load(f)          # load = tiedostosta
+
+# Kirjoitus tiedostoon
+with open("out.json", "w") as f:
+    json.dump(data, f, indent=2) # dump = tiedostoon</pre>
+
+<div class="arrow-flow">
+<span class="step">json.load(f)</span><span class="arr">→</span><span class="step">tiedosto → dict/list</span>
+<span class="arr">|</span>
+<span class="step">json.loads(s)</span><span class="arr">→</span><span class="step">merkkijono → dict/list</span>
+</div>
+
+<h3>Virhekäsittely</h3>
+<pre class="ex">try:
+    data = json.load(f)
+except json.JSONDecodeError:
+    print("Virheellinen JSON!")</pre>
+<p><span class="label-tag tag-warn">HUOM</span> Virheellinen JSON → <code>json.JSONDecodeError</code> (ei ValueError, ei None).</p>
+
+<h3>Rautalanka: sisäkkäisen rakenteen läpikäynti</h3>
+<pre class="ex"># Autodata: merkki → malli → vuosi → [hintoja]
+for merkki, mallit in data.items():       # taso 1
+    for malli, vuodet in mallit.items():   # taso 2
+        for vuosi, hinnat in vuodet.items(): # taso 3
+            for hinta in hinnat:             # lista
+                print(merkki, malli, vuosi, hinta)</pre>
+
+<h3>Rautalanka: null ja tyhjän tarkistus</h3>
+<pre class="ex"># JSON:  "Venezuela": null  →  Python: None
+# JSON:  "Bahamas": ""     →  Python: ""
+# Molemmat ovat "ei dataa":
+if arvo is None or arvo == "":
+    # Puuttuva data — ohitetaan</pre>
+    `,
+    quizzes: [
+      {
+        id:"json1", q:"Mikä on laillinen JSON-objekti nimelle ja osoitteelle?",
+        opts:[
+          '["name": "Bob", "address": {...}]',
+          '{"name": "Bob", "address": ["city": "NY"]}',
+          '{"name": "Bob" + "address": {...}}',
+          '{"name": "Bob", "address": {"city": "NY"}}'
+        ],
+        ans:[3], exp:"JSON-objekti: aaltosulkeet {}, avaimet lainausmerkeissä, sisäkkäiset objektit {}."
+      },
+      {
+        id:"json2", q:"Mitä json.load tekee virheellisellä syötteellä?",
+        opts:["Palauttaa None","ValueError","json.JSONDecodeError","Palauttaa osittaisen datan"],
+        ans:[2], exp:"json.load heittää json.JSONDecodeError-poikkeuksen."
+      },
+      {
+        id:"json3", q:"Mikä ero on json.load() ja json.loads() -funktioilla?",
+        opts:["Ei eroa","load lukee tiedostosta, loads merkkijonosta","load on hitaampi","loads tukee vain taulukoita"],
+        ans:[1], exp:"load = tiedosto-objektista, loads = merkkijonosta (s = string)."
+      },
+      {
+        id:"json4", q:"Mikä JSON-arvo vastaa Pythonin None-arvoa?",
+        opts:["undefined","None","nil","null"],
+        ans:[3], exp:"JSON:ssa null vastaa Pythonin None-arvoa."
+      },
+      {
+        id:"json5", q:'Mitä json.dump(..., sort_keys=True) tekee?',
+        opts:["Lajittelee arvot","Lajittelee avaimet aakkosjärjestykseen","Poistaa duplikaattiavaimet","Muuntaa avaimet isoiksi kirjaimiksi"],
+        ans:[1], exp:"sort_keys=True järjestää JSON-objektin avaimet aakkosjärjestykseen."
+      }
+    ],
+    extras: [
+      {
+        type:"fill",
+        id:"json_fill1",
+        q:'Täydennä: <code>with open("data.json") as f: data = json.<b>____</b>(f)</code>',
+        answer:"load",
+        hint:"Tiedostosta lukeva funktio."
+      },
+      {
+        type:"fill",
+        id:"json_fill2",
+        q:'JSON-tiedostossa luku 3.14 on tyypiltään…?',
+        answer:"number",
+        hint:"JSON:ssa ei eroteta int ja float -tyyppejä."
+      },
+      {
+        type:"match",
+        id:"json_match1",
+        q:"Yhdistä Python-tyyppi JSON-tyyppiin:",
+        pairs:[
+          {left:"dict", right:"object"},
+          {left:"list", right:"array"},
+          {left:"None", right:"null"},
+          {left:"True", right:"true"},
+        ],
+        shuffledRight:["null","array","true","object"]
+      }
+    ],
+    code: [
+      {
+        title: "Maiden kattavuustarkistus",
+        task: `<b>Tehtävä:</b> Sinulla on JSON-tiedosto, jossa on useita datajoukkoja (esim. <code>"gdp"</code>, <code>"population"</code>). Jokaisessa joukossa on maakohtaisia arvoja, mutta joiltain mailta arvo puuttuu (<code>null</code> tai <code>""</code>). Tulosta aakkosjärjestyksessä ne maat, joilla on arvo <b>kaikissa</b> datajoukossa.<br><br>
+<b>Esimerkki JSON:</b><br>
+<code>{"gdp": {"Finland": 280, "Venezuela": null}, "pop": {"Finland": 5.5, "Venezuela": ""}}</code><br><br>
+Tulos: <code>Finland</code> (Venezuela puuttuu molemmista)`,
+        code: `import json, sys\n\nwith open(sys.argv[1], 'r', encoding='utf-8') as f:\n    data = json.load(f)\n\nkaikki = set()\nfor dj in data.values():\n    kaikki.update(dj.keys())\n\nfor maa in sorted(kaikki):\n    if all(\n        data[ots].get(maa) not in (None, "")\n        for ots in data\n    ):\n        print(maa)`,
+        steps: [
+          "<code>data.values()</code> palauttaa kaikki datajoukkosanakirjat. <code>dj.keys()</code> antaa maiden nimet kustakin joukosta — <code>kaikki.update(...)</code> lisää ne settiin (ei duplikaatteja).",
+          "<code>sorted(kaikki)</code> — käydään maat läpi aakkosjärjestyksessä.",
+          "<code>all(...)</code> palauttaa <code>True</code> vain jos <b>kaikki</b> generaattorin arvot ovat tosia.",
+          "<code>data[ots].get(maa)</code> — haetaan maan arvo kustakin datajoukosta. <code>get</code> palauttaa <code>None</code> jos avain puuttuu kokonaan.",
+          "<code>not in (None, \"\")</code> — sekä JSON:n <code>null</code> (→ Python <code>None</code>) että tyhjä merkkijono tulkitaan puuttuvaksi arvoksi."
+        ]
+      },
+      {
+        title: "Autojen keskihinnat (3-taso JSON)",
+        task: `<b>Tehtävä:</b> Sinulla on kolmitasoinen JSON-tiedosto: <code>merkki → malli → vuosi → [lista hinnoista]</code>. Laske ja tulosta kunkin <b>auton merkin</b> kaikkien hintojen <b>keskiarvo pyöristettynä ylöspäin</b> (math.ceil).<br><br>
+<b>Esimerkki JSON:</b><br>
+<code>{"Toyota": {"Corolla": {"2020": [15000, 16000], "2021": [17000]}}}</code><br><br>
+Tulos: <code>Toyota: 16000</code> ((15000+16000+17000)/3 = 16000.0 → ceil = 16000)`,
+        code: `import json, math, sys\n\nwith open(sys.argv[1], 'r', encoding='utf-8') as f:\n    data = json.load(f)\n\nfor merkki in sorted(data):\n    hinnat = []\n    for malli in data[merkki].values():\n        for vuosi in malli.values():\n            hinnat.extend(vuosi)\n    print(f"{merkki}: {math.ceil(sum(hinnat)/len(hinnat))}")`,
+        steps: [
+          "<code>sorted(data)</code> käy merkit läpi aakkosjärjestyksessä. <code>data[merkki]</code> on sanakirja malleista.",
+          "<code>data[merkki].values()</code> antaa kaikki mallisanakirjat. <code>malli.values()</code> antaa vuosisanakirjat.",
+          "<code>vuosi</code> on lista hinnoista (esim. <code>[15000, 16000]</code>). <code>hinnat.extend(vuosi)</code> lisää KAIKKI listan alkiot yhteen <code>hinnat</code>-listaan (ei siis append, joka lisäisi listan listaan).",
+          "<code>math.ceil(sum(hinnat)/len(hinnat))</code> — ensin lasketaan summa ja alkiomäärä, sitten jaetaan ja pyöristetään ylöspäin kokonaisluvuksi."
+        ]
+      }
+    ]
+  },
+
+  {
+    id: "xml", label: "XML",
+    teach: `
+<h2>🏷️ XML – Extensible Markup Language</h2>
+
+<h3>Perusrakenne</h3>
+<pre class="ex">&lt;henkilot&gt;
+  &lt;henkilo id="1"&gt;
+    &lt;nimi&gt;Anna&lt;/nimi&gt;
+    &lt;ika&gt;28&lt;/ika&gt;
+  &lt;/henkilo&gt;
+&lt;/henkilot&gt;</pre>
+
+<h3>Säännöt rautalangasta</h3>
+<ul>
+<li><b>Jokainen tagi pitää sulkea:</b> <code>&lt;nimi&gt;...&lt;/nimi&gt;</code> tai tyhjänä <code>&lt;nimi /&gt;</code></li>
+<li><b>Elementtien nimet:</b> saa alkaa kirjaimella tai <code>_</code>, EI numerolla eikä <code>-</code></li>
+<li><b>Attribuuttien arvot:</b> AINA lainausmerkeissä: <code>id="123"</code> ✓ / <code>id=123</code> ✗</li>
+<li><b>Sisäkkäisyys:</b> tagit pitää sulkea oikeassa järjestyksessä (LIFO)</li>
+</ul>
+
+<h3>Laillinen vs. laiton</h3>
+<div class="side-by-side">
+<div class="sbs-box ok"><span class="label-tag tag-ok">OIKEIN</span><br>
+<code>&lt;PintaAla /&gt;</code><br>
+<code>&lt;_nimi /&gt;</code><br>
+<code>&lt;Pinta-Ala /&gt;</code><br>
+<code>&lt;henkilö nimi="X" /&gt;</code></div>
+<div class="sbs-box err"><span class="label-tag tag-err">VÄÄRIN</span><br>
+<code>&lt;-Pinta- /&gt;</code> (alkaa -:llä)<br>
+<code>&lt;3d-malli /&gt;</code> (alkaa numerolla)<br>
+<code>&lt;nimi id=123 /&gt;</code> (ei lainausmerkkejä)<br>
+<code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code> (väärä sulkujärjestys)</div>
+</div>
+
+<h3>Itsestään sulkeutuva tagi</h3>
+<p>Nämä kaksi ovat identtisiä:</p>
+<pre class="ex">&lt;nimi id="123"&gt;&lt;/nimi&gt;
+&lt;nimi id="123" /&gt;</pre>
+    `,
+    quizzes: [
+      {
+        id:"xml1", q:"Mistä sanoista XML tulee?",
+        opts:["Extra Markup Language","Extensible Markup Language","Extended Markup Language","External Markup Language"],
+        ans:[1], exp:"XML = Extensible Markup Language = laajennettava merkintäkieli."
+      },
+      {
+        id:"xml2", q:"Mikä seuraavista on laiton XML-elementti?",
+        opts:["<PintaAla />","<-Pinta-Ala- />","<Pinta-Ala />","<_Pinta_Ala_ />"],
+        ans:[1], exp:"XML-elementin nimi ei saa alkaa yhdysmerkillä (-). Kirjain tai _ ovat sallittuja."
+      },
+      {
+        id:"xml3", q:"Mitkä XML-elementit ovat laillisia?", multi:true,
+        opts:['<a><b id="1"></b></a>','<a><b id="1"></a>','<a><b id=1></b></a>','<a><b id="1"/></a>'],
+        ans:[0,3], exp:'1. on täysi rakenne, 4. käyttää itseään sulkevaa tagia. 2:sta puuttuu </b> ja 3:ssa id=1 ei ole lainausmerkeissä.'
+      },
+      {
+        id:"xml4", q:'Voiko XML-elementin nimi alkaa numerolla?',
+        opts:["Kyllä","Ei"],
+        ans:[1], exp:"XML-nimet voivat alkaa kirjaimella tai alaviivalla, mutta eivät numerolla."
+      }
+    ],
+    extras: [
+      {
+        type:"fill",
+        id:"xml_fill1",
+        q:'Mikä tagi sulkee elementin <code>&lt;data&gt;</code>?',
+        answer:"</data>",
+        hint:"Sulkutagi alkaa </."
+      },
+      {
+        type:"fill",
+        id:"xml_fill2",
+        q:'Miten kirjoitat tyhjän elementin nimeltä "tulos" itsestään sulkeutuvana?',
+        answer:"<tulos />",
+        hint:'Muoto: <nimi />'
+      }
+    ],
+    code: []
+  },
+
+  {
+    id: "dates", label: "Päivämäärät",
+    teach: `
+<h2>📅 Päivämäärät Pythonissa</h2>
+
+<h3>strptime — merkkijono → datetime-objekti</h3>
+<p>"String Parse Time" — jäsentää merkkijonon päivämääräksi:</p>
+<pre class="ex">from datetime import datetime
+
+dt = datetime.strptime("31.12.2025", "%d.%m.%Y")
+# dt on nyt datetime-objekti</pre>
+
+<h3>strftime — datetime-objekti → merkkijono</h3>
+<p>"String Format Time" — muotoilee päivämäärän merkkijonoksi:</p>
+<pre class="ex">teksti = dt.strftime("%Y-%m-%d")  # → "2025-12-31"</pre>
+
+<h3>Muistilista: formaattikoodit</h3>
+<pre class="ex">%d  = päivä, 2 numeroa    (01–31)
+%m  = kuukausi, 2 numeroa (01–12)
+%Y  = vuosi, 4 numeroa    (2025)
+%y  = vuosi, 2 numeroa    (25)
+%H  = tunti 24h           (00–23)
+%M  = minuutti            (00–59)
+%S  = sekunti             (00–59)</pre>
+
+<p><span class="label-tag tag-warn">HUOM</span> <code>%m</code> = kuukausi (month), <code>%M</code> = minuutti (minute). Iso/pieni kirjain ratkaisee!</p>
+
+<h3>ISO 8601 -standardi</h3>
+<pre class="ex">Muoto:  YYYY-MM-DDTHH:MM:SS
+Esim:   2026-03-05T14:07:09
+        ↑          ↑
+        T erottaa päivämäärän ja ajan</pre>
+
+<div class="side-by-side">
+<div class="sbs-box ok"><span class="label-tag tag-ok">ISO 8601</span><br>2026-03-05T14:07:09</div>
+<div class="sbs-box err"><span class="label-tag tag-err">EI ISO</span><br>05-03-2026T14:07:09<br>2026-03-05 14:07:09 PM<br>2026/03/05 14:07:09</div>
+</div>
+
+<h3>Rautalanka: usean formaatin kokeilu</h3>
+<pre class="ex">fmts = ["%d.%m.%Y", "%d. %m. %Y", "%m/%d/%Y"]
+
+for fmt in fmts:
+    try:
+        dt = datetime.strptime(rivi, fmt)
+        print(dt.date().isoformat())  # → YYYY-MM-DD
+        break  # Onnistui! Lopeta kokeilu
+    except ValueError:
+        continue  # Ei täsmännyt, kokeile seuraavaa</pre>
+
+<h3>Rautalanka: päivämäärien vertailu</h3>
+<pre class="ex">from datetime import date
+
+d1 = date(2024, 6, 24)
+d2 = date(2024, 7, 10)
+
+ero = (d2 - d1).days   # → 16
+d1 &lt; d2                # → True
+d1 &lt;= d1               # → True</pre>
+
+<h3>ISO-viikot (isocalendar)</h3>
+<pre class="ex">d = date(2020, 1, 1)
+vuosi, viikko, viikonpv = d.isocalendar()
+# → (2020, 1, 3)  (vuosi 2020, viikko 1, keskiviikko)
+
+# Viikon maanantai takaisin:
+ma = date.fromisocalendar(2020, 1, 1)  # → 2019-12-30</pre>
+<p><span class="label-tag tag-tip">VINKKI</span> ISO-viikon 1 voi alkaa edellisen vuoden puolella!</p>
+    `,
+    quizzes: [
+      {
+        id:"d1", q:'Mikä formaattimerkkijono kuvaa "31 / 05 / 2026"?',
+        opts:['"%m / %d / %Y"','"%m / %d / %y"','"%d / %m / %Y"','"%d / %m / %y"'],
+        ans:[2], exp:"%d=päivä(31), %m=kuukausi(05), %Y=nelinumeroinen vuosi(2026)."
+      },
+      {
+        id:"d2", q:"Mikä on ISO 8601 -muoto ajankohdalle 5.3.2026 klo 14:07:09?",
+        opts:["05-03-2026T14:07:09","2026-03-05 14:07:09 PM","2026-03-05T14:07:09","2026/03/05 14:07:09"],
+        ans:[2], exp:"ISO 8601: YYYY-MM-DDTHH:MM:SS. T erottaa päivämäärän ja ajan."
+      },
+      {
+        id:"d3", q:'Mitä ero on %m ja %M?',
+        opts:["%m = minuutti, %M = kuukausi","%m = kuukausi, %M = minuutti","Ei eroa","% m = lyhyt, %M = pitkä muoto"],
+        ans:[1], exp:"%m = month (kuukausi), %M = Minute (minuutti). Kirjainkoko merkitsee!"
+      },
+      {
+        id:"d4", q:'Mitä palauttaa (date(2024,7,10) - date(2024,6,24)).days?',
+        opts:["15","16","17","timedelta-objekti"],
+        ans:[1], exp:"10.7. − 24.6. = 16 päivää. .days palauttaa kokonaisluvun."
+      },
+      {
+        id:"d5", q:'Mikä funktio muuttaa datetime-objektin merkkijonoksi?',
+        opts:["strptime","strftime","isoformat","format"],
+        ans:[1], exp:"strftime = string format time → muotoilee datetime merkkijonoksi."
+      }
+    ],
+    extras: [
+      {
+        type:"fill",
+        id:"d_fill1",
+        q:'Mikä formaattikoodi tarkoittaa 2-numeroista vuotta (esim. 25)?',
+        answer:"%y",
+        hint:"Pieni y."
+      },
+      {
+        type:"fill",
+        id:"d_fill2",
+        q:'dt.date().isoformat() tuottaa merkkijonon muodossa…?',
+        answer:"YYYY-MM-DD",
+        hint:"ISO-standardin mukainen päivämäärä."
+      },
+      {
+        type:"match",
+        id:"d_match1",
+        q:"Yhdistä funktio oikeaan suuntaan:",
+        pairs:[
+          {left:"strptime", right:"merkkijono → datetime"},
+          {left:"strftime", right:"datetime → merkkijono"},
+          {left:"isoformat()", right:"datetime → ISO-merkkijono"},
+        ],
+        shuffledRight:["datetime → merkkijono","datetime → ISO-merkkijono","merkkijono → datetime"]
+      }
+    ],
+    code: [
+      {
+        title: "Päivämäärät ISO-muotoon (3 formaattia)",
+        task: `<b>Tehtävä:</b> Sinulle annetaan tekstitiedosto, jossa joka rivillä on päivämäärä <em>jonakin</em> kolmesta mahdollisesta formaatista:<br>
+<code>31.12.2025</code> tai <code>31. 12. 2025</code> tai <code>12/31/2025</code><br><br>
+Muunna jokainen päivämäärä ISO 8601 -muotoon <code>YYYY-MM-DD</code> ja tulosta se. Tyhjät rivit ohitetaan.<br><br>
+<b>Esimerkki:</b> Rivi <code>05.03.2026</code> → tulostuu <code>2026-03-05</code>`,
+        code: `import sys\nfrom datetime import datetime\n\nfmts = ["%d.%m.%Y", "%d. %m. %Y", "%m/%d/%Y"]\n\nwith open(sys.argv[1]) as f:\n    for rivi in f:\n        s = rivi.strip()\n        if not s: continue\n        for fmt in fmts:\n            try:\n                dt = datetime.strptime(s, fmt)\n                print(dt.date().isoformat())\n                break\n            except ValueError:\n                continue`,
+        steps: [
+          "<code>fmts</code> on lista kaikista hyväksyttävistä formaateista. Idea: kokeillaan jokainen vuorollaan.",
+          "<code>rivi.strip()</code> poistaa rivinvaihdon ja välilyönnit. <code>if not s: continue</code> hyppää tyhjien rivien yli.",
+          "Sisäinen <code>for fmt in fmts</code> -silmukka kokeilee formaatteja järjestyksessä.",
+          "<code>datetime.strptime(s, fmt)</code> yrittää jäsentää merkkijonon. Jos formaatti ei täsmää, se heittää <code>ValueError</code>.",
+          "<code>except ValueError: continue</code> — ei onnistunut, yritetään seuraavaa formaattia.",
+          "Kun jäsennys onnistuu: <code>dt.date().isoformat()</code> tuottaa <code>YYYY-MM-DD</code>-merkkijonon, ja <code>break</code> lopettaa sisäisen silmukan (ei enää tarvita muita formaatteja)."
+        ]
+      },
+      {
+        title: "Pisin kurssinousu (kalenteripäivinä)",
+        task: `<b>Tehtävä:</b> Sinulle annetaan JSON-tiedosto, jossa on pörssikurssidataa listana: <code>[{"date": "2024-01-02", "close": 150.0}, ...]</code>. Etsi pisin jakso, jolla <code>close</code>-kurssi ei laske päivästä toiseen. Tulosta jakson alku- ja loppupäivä suomalaisessa muodossa sekä pituus kalenteripäivinä.<br><br>
+<b>Esimerkki:</b> Kurssit 100 → 102 → 105 → 103 → 106 → 107<br>
+Pisin nousujakso: 103 → 107 (3 peräkkäistä päivää, 3 vuorokautta)`,
+        code: `import json, sys\nfrom datetime import datetime\n\nwith open(sys.argv[1]) as f:\n    data = json.load(f)\n\nkurssit = [(datetime.strptime(d['date'],\n            "%Y-%m-%d").date(), d['close']) for d in data]\n\nbest = -1; bs = be = None; start = 0\nfor i in range(1, len(kurssit)+1):\n    if i == len(kurssit) or kurssit[i][1] < kurssit[i-1][1]:\n        days = (kurssit[i-1][0] - kurssit[start][0]).days + 1\n        if days > best:\n            best = days; bs = kurssit[start][0]; be = kurssit[i-1][0]\n        start = i\n\nprint(f"Pisin nousujakso: {bs:%d.%m.%Y}-{be:%d.%m.%Y} ({best} vuorokautta)")`,
+        steps: [
+          "Lista comprehension muodostaa <code>kurssit</code>: lista tupleja <code>(date-objekti, close-arvo)</code>. Näin päivämäärät ovat vertailukelpoisia.",
+          "<code>start = 0</code> on nousevan jakson alkuindeksi. Silmukka alkaa <code>i=1</code> (verrataan aina edelliseen).",
+          "<code>range(1, len(kurssit)+1)</code> käy myös <code>i == len(kurssit)</code> (yksi yli listan lopun) — tämä laukaisee jakson tallennuksen myös viimeiselle jaksolle.",
+          "Ehto <code>kurssit[i][1] < kurssit[i-1][1]</code> on tosi kun kurssi laskee → jakso päättyy. Silloin lasketaan jakson pituus.",
+          "<code>(kurssit[i-1][0] - kurssit[start][0]).days + 1</code> — päivämääräobjektien erotus antaa <code>timedelta</code>-objektin, <code>.days</code> poimii vuorokaudet. <code>+1</code> koska jakson ensimmäinenkin päivä lasketaan.",
+          "<code>{bs:%d.%m.%Y}</code> — f-stringin sisässä voidaan antaa päivämääräformaatti suoraan kaksoispisteellä."
+        ]
+      }
+    ]
+  },
+
+  {
+    id: "python", label: "Python-kuviot",
+    teach: `
+<h2>🐍 Toistuvat Python-kuviot tehtävissä</h2>
+
+<h3>1. Komentoriviparametrit</h3>
+<pre class="ex">import sys
+
+tiedosto = sys.argv[1]   # 1. parametri
+toinen = sys.argv[2]     # 2. parametri (jos on)
+# sys.argv[0] on itse skriptin nimi!</pre>
+
+<h3>2. Ryhmittely sanakirjalla</h3>
+<p>Yleinen kuvio: kerää data ryhmiin ja käsittele ryhmät.</p>
+<pre class="ex">ryhmat = {}
+for rivi in data:
+    avain = laske_ryhmä(rivi)        # esim. vuosikymmen
+    ryhmat.setdefault(avain, [])
+    ryhmat[avain].append(rivi)
+
+for avain in sorted(ryhmat):         # aakkosjärjestyksessä
+    for alkio in ryhmat[avain]:
+        tulosta(alkio)</pre>
+
+<h3>3. Vuosikymmenen laskeminen</h3>
+<pre class="ex">vuosi = 1994
+vuosikymmen = (vuosi // 10) * 10  # → 1990
+
+# 1994 // 10 = 199
+# 199 * 10  = 1990</pre>
+
+<h3>4. Merkkijonojen muunnokset</h3>
+<pre class="ex"># "2." → 2  (poistetaan piste, muunnetaan int)
+sija = int("2.".rstrip('.'))
+
+# "2h 55m" → 175 minuuttia
+def kesto_min(s):
+    h = m = 0
+    for osa in s.split():
+        if 'h' in osa: h = int(osa.replace('h',''))
+        elif 'm' in osa: m = int(osa.replace('m',''))
+    return h * 60 + m
+
+# "(2.3M)" → 2.3,  "(646K)" → 0.646
+def arviot(s):
+    t = s.strip('()')
+    if t.endswith('M'): return float(t[:-1])
+    if t.endswith('K'): return float(t[:-1]) / 1000</pre>
+
+<h3>5. Pyöristys ylöspäin</h3>
+<pre class="ex">import math
+
+math.ceil(10379.1)   # → 10380
+math.ceil(5.0)       # → 5
+math.ceil(-3.2)      # → -3</pre>
+
+<h3>6. Tiedoston kirjoitus</h3>
+<pre class="ex"># CSV-kirjoitus
+import csv
+with open("out.csv", "w", newline='', encoding='utf-8') as f:
+    w = csv.writer(f)
+    w.writerow(["Otsikko1", "Otsikko2"])  # otsikerivi
+    w.writerow(["arvo1", "arvo2"])         # datarivi
+
+# JSON-kirjoitus
+import json
+with open("out.json", "w", encoding='utf-8') as f:
+    json.dump(data, f, sort_keys=True, indent=2)</pre>
+
+<h3>7. Suomalainen päivämäärä ↔ date</h3>
+<pre class="ex">from datetime import datetime
+
+# "13.03.1940" → date-objekti
+dt = datetime.strptime("13.03.1940", "%d.%m.%Y")
+
+# date-objekti → "13.03.1940"
+teksti = dt.strftime("%d.%m.%Y")</pre>
+    `,
+    quizzes: [
+      {
+        id:"py1", q:"Mikä on sys.argv[0]?",
+        opts:["Ensimmäinen parametri","Skriptin nimi","Pythonin versio","Tyhjä merkkijono"],
+        ans:[1], exp:"sys.argv[0] on aina itse Python-skriptin nimi. Parametrit alkavat argv[1]:stä."
+      },
+      {
+        id:"py2", q:'Mitä tekee (1994 // 10) * 10?',
+        opts:["1994","199","1990","200"],
+        ans:[2], exp:"1994 // 10 = 199 (kokonaislukujako), 199 * 10 = 1990."
+      },
+      {
+        id:"py3", q:'Mitä math.ceil(7.01) palauttaa?',
+        opts:["7","7.0","8","7.01"],
+        ans:[2], exp:"math.ceil pyöristää YLÖSPÄIN seuraavaan kokonaislukuun: 7.01 → 8."
+      },
+      {
+        id:"py4", q:'Mitä tekee "2.".rstrip(".")?',
+        opts:['"2."','"2"','2','"."'],
+        ans:[1], exp:"rstrip('.') poistaa merkkijonon lopusta kaikki pisteet → \"2\"."
+      },
+      {
+        id:"py5", q:'Mikä parametri json.dump-funktiossa tekee tulostuksesta sisennettyä?',
+        opts:["format=2","spacing=2","indent=2","pretty=True"],
+        ans:[2], exp:"indent=2 lisää 2 välilyönnin sisennyksen jokaiselle tasolle."
+      }
+    ],
+    extras: [
+      {
+        type:"fill",
+        id:"py_fill1",
+        q:'Mitä palauttaa <code>"646K".endswith("K")</code>?',
+        answer:"True",
+        hint:"Tarkistaa loppuuko merkkijono tiettyyn päätteeseen."
+      },
+      {
+        type:"fill",
+        id:"py_fill2",
+        q:'Mikä dict-metodi lisää avaimen oletusarvolla, jos sitä ei vielä ole?',
+        answer:"setdefault",
+        hint:"set + default yhdistettynä."
+      },
+      {
+        type:"match",
+        id:"py_match1",
+        q:"Yhdistä funktio käyttöön:",
+        pairs:[
+          {left:"math.ceil(x)", right:"Pyöristys ylöspäin"},
+          {left:"s.rstrip('.')", right:"Poista pisteet lopusta"},
+          {left:"s.split()", right:"Pilko välilyönneistä"},
+          {left:"d.setdefault(k,[])", right:"Alusta lista avaimelle"},
+        ],
+        shuffledRight:["Pilko välilyönneistä","Alusta lista avaimelle","Pyöristys ylöspäin","Poista pisteet lopusta"]
+      }
+    ],
+    code: [
+      {
+        title: "IMDB vuosikymmenittäin (ryhmittelykuvio)",
+        task: `<b>Tehtävä:</b> Sinulla on IMDB top-250 -elokuvien CSV-tiedosto sarakkeilla <code>Sija</code>, <code>Elokuva</code>, <code>Vuosi</code>. Tulosta elokuvat ryhmiteltyinä <b>vuosikymmenittäin</b>, sijoitusjärjestyksessä.<br><br>
+<b>Esimerkki:</b><br>
+<code>1990-1999:</code><br>
+<code>  12. Schindler's List (1993)</code><br>
+<code>  17. Goodfellas (1990)</code><br><br>
+Huom: <code>Sija</code>-sarake voi olla muodossa <code>12.</code> (piste lopussa).`,
+        code: `import csv, sys\n\nvuosikymmenet = {}\nwith open(sys.argv[1], newline='', encoding='utf-8') as f:\n    for rivi in csv.DictReader(f):\n        sija = int(rivi['Sija'].rstrip('.'))\n        vuosi = int(rivi['Vuosi'])\n        alku = (vuosi // 10) * 10\n        vuosikymmenet.setdefault(alku, []).append(\n            (sija, rivi['Elokuva'], vuosi))\n\nfor alku in sorted(vuosikymmenet):\n    print(f"{alku}-{alku+9}:")\n    for s, n, v in sorted(vuosikymmenet[alku]):\n        print(f"  {s}. {n} ({v})")`,
+        steps: [
+          "<code>rivi['Sija'].rstrip('.')</code> poistaa pisteen lopusta (esim. <code>'12.'</code> → <code>'12'</code>), sitten <code>int(...)</code> muuntaa kokonaisluvuksi.",
+          "<code>(vuosi // 10) * 10</code> laskee vuosikymmenen: <code>1993 // 10 = 199</code>, <code>199 * 10 = 1990</code>.",
+          "<code>vuosikymmenet.setdefault(alku, [])</code> — jos avain <code>alku</code> puuttuu, luo tyhjän listan. Palauttaa aina listan. <code>.append(...)</code> lisää tuplen listaan.",
+          "Tupleun tallennetaan <code>(sija, nimi, vuosi)</code> — järjestyksessä siksi, että <code>sorted()</code> voi lajitella ensin sijan mukaan ilman erillisiä parametreja.",
+          "<code>for alku in sorted(vuosikymmenet)</code> käy vuosikymmenet pienimmästä suurimpaan. <code>for s, n, v in sorted(...)</code> purkaa tuplen kolmeksi muuttujaksi."
+        ]
+      },
+      {
+        title: "CSV → JSON -muunnos (IMDB)",
+        task: `<b>Tehtävä:</b> Lue IMDB-CSV ja kirjoita se JSON-tiedostoon. Tee tyypin muunnokset: <code>Sija</code> → int, <code>Pisteet</code> → float, <code>Vuosi</code> → int, <code>Pituus</code> (<code>"2h 30m"</code>) → minuutit int, <code>Arvioita</code> (<code>"(2.3M)"</code>) → float miljoonina.<br><br>
+<b>Esimerkki:</b> CSV-rivi <code>1., The Shawshank Redemption, 9.3, 2h 22m, (2.8M), 1994</code><br>
+→ JSON: <code>{"1": {"Elokuva": "...", "Pisteet": 9.3, "Pituus": 142, "Arvioita": 2.8, "Vuosi": 1994}}</code>`,
+        code: `import csv, json, sys\n\ndef kesto(s):\n    h=m=0\n    for o in s.split():\n        if 'h' in o: h=int(o.replace('h',''))\n        elif 'm' in o: m=int(o.replace('m',''))\n    return h*60+m\n\ndef arv(s):\n    t=s.strip('()')\n    if t.endswith('M'): return float(t[:-1])\n    if t.endswith('K'): return float(t[:-1])/1000\n\nel={}\nwith open(sys.argv[1], encoding='utf-8') as f:\n    for r in csv.DictReader(f):\n        s=int(r['Sija'].rstrip('.'))\n        el[s]={"Arvioita":arv(r['Arvioita']),"Elokuva":r['Elokuva'],\n               "Pisteet":float(r['Pisteet']),\n               "Pituus":kesto(r['Pituus']),"Vuosi":int(r['Vuosi'])}\n\nwith open(sys.argv[2],'w',encoding='utf-8') as f:\n    json.dump(el,f,sort_keys=True,indent=2)`,
+        steps: [
+          "<code>kesto(s)</code>: jaetaan <code>'2h 30m'</code> osiin <code>s.split()</code> → <code>['2h', '30m']</code>. Jokainen osa tarkistetaan: sisältääkö <code>'h'</code> tai <code>'m'</code>. <code>replace</code> poistaa kirjaimen, <code>int()</code> muuntaa.",
+          "<code>arv(s)</code>: poistetaan sulkeet <code>strip('()')</code>. Jos päättyy <code>M</code>, se on miljoonia → <code>float(t[:-1])</code> (<code>[:-1]</code> poistaa viimeisen merkin). <code>K</code> = tuhatta → jaetaan 1000:lla.",
+          "<code>el</code> on sanakirja jossa avaimena sijaluku (int). Tämä tehdään siksi, että JSON-avaimet ovat merkkijonoja, mutta Python muuntaa int-avaimet automaattisesti <code>json.dump</code>:ssa.",
+          "<code>json.dump(el, f, sort_keys=True, indent=2)</code> — <code>sort_keys</code> lajittelee avaimet aakkosjärjestykseen, <code>indent=2</code> tekee luettavan sisennyksen."
+        ]
+      },
+      {
+        title: "Viikottaiset lämpötilat (isocalendar)",
+        task: `<b>Tehtävä:</b> Sinulle annetaan sääaseman CSV-data sarakkeilla <code>Vuosi</code>, <code>Kuukausi</code>, <code>Päivä</code>, <code>Alin lämpötila [°C]</code>, <code>Ylin lämpötila [°C]</code>. Laske jokaiselle ISO-viikolle annetulta vuodelta viikon <b>alin</b> ja <b>ylin</b> lämpötila sekä vaihteluväli.<br><br>
+<b>Esimerkki tulosteesta:</b><br>
+<code>2023 viikko 1 (02.01.2023-08.01.2023):</code><br>
+<code>  -5.2...3.1 °C (vaihteluväli 8.3 °C)</code>`,
+        code: `import csv, sys\nfrom datetime import date\n\nvuosi = int(sys.argv[2])\nviikot = {}\n\nwith open(sys.argv[1], newline='', encoding='utf-8') as f:\n    for r in csv.DictReader(f):\n        pvm = date(int(r["Vuosi"]), int(r["Kuukausi"]), int(r["Päivä"]))\n        iv, iw, _ = pvm.isocalendar()\n        if iv != vuosi: continue\n        a = float(r["Alin lämpötila [°C]"])\n        y = float(r["Ylin lämpötila [°C]"])\n        if iw not in viikot:\n            viikot[iw] = {'a':a, 'y':y}\n        else:\n            viikot[iw]['a'] = min(viikot[iw]['a'], a)\n            viikot[iw]['y'] = max(viikot[iw]['y'], y)\n\nfor vk in sorted(viikot):\n    ma = date.fromisocalendar(vuosi, vk, 1)\n    su = date.fromisocalendar(vuosi, vk, 7)\n    d = viikot[vk]; v = d['y']-d['a']\n    print(f"{vuosi} viikko {vk} ({ma:%d.%m.%Y}-{su:%d.%m.%Y}):")\n    print(f"  {d['a']:.1f}...{d['y']:.1f} °C (vaihteluväli {v:.1f} °C)")`,
+        steps: [
+          "<code>date(int(r[\"Vuosi\"]), int(r[\"Kuukausi\"]), int(r[\"Päivä\"]))</code> rakentaa <code>date</code>-objektin suoraan CSV:n sarakekoista.",
+          "<code>pvm.isocalendar()</code> palauttaa tuplen <code>(ISO-vuosi, viikkonumero, viikonpäivä)</code>. <code>_</code> tarkoittaa 'en tarvitse tätä arvoa'.",
+          "<code>if iv != vuosi: continue</code> — tärkeä! ISO-viikon 1 voi alkaa edellisen vuoden puolelta. Tarkistetaan ISO-vuosi, ei kalenterivuosi.",
+          "Ensimmäinen kerta viikolla (<code>if iw not in viikot</code>): tallennetaan arvot suoraan. Sen jälkeen: päivitetään <code>min</code>/<code>max</code>.",
+          "<code>date.fromisocalendar(vuosi, vk, 1)</code> palauttaa viikon <b>maanantain</b> (1 = ma), <code>7</code> palauttaa <b>sunnuntain</b>.",
+          "<code>{ma:%d.%m.%Y}</code> — f-stringin sisään kirjoitettu formaattikoodi suoraan date-objektille."
+        ]
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  ENGINE
+// ═══════════════════════════════════════════════
+
+let score = 0, answered = 0;
+const allQuizIds = [];
+sections.forEach(s => s.quizzes.forEach(q => allQuizIds.push(q.id)));
+const totalQ = allQuizIds.length;
+const state = {};
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function updateScore() {
+  document.getElementById('sc').textContent = score;
+  document.getElementById('mx').textContent = totalQ;
+  document.getElementById('ac').textContent = answered;
+  document.getElementById('tq').textContent = totalQ;
+  document.getElementById('pb').style.width = (totalQ?answered/totalQ*100:0)+'%';
+}
+
+function buildTabs() {
+  const el = document.getElementById('tabs');
+  el.innerHTML = sections.map((s,i) =>
+    `<button class="tab ${i===0?'active':''}" onclick="switchTab('${s.id}')">${s.label}</button>`
+  ).join('');
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.textContent === sections.find(s=>s.id===id).label));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-'+id));
+}
+
+function buildPanels() {
+  const el = document.getElementById('panels');
+  let html = '';
+  sections.forEach((sec, si) => {
+    html += `<div class="panel ${si===0?'active':''}" id="panel-${sec.id}">`;
+
+    // Teach block
+    html += `<div class="teach">${sec.teach}</div>`;
+    html += `<hr class="sep">`;
+
+    // Quizzes
+    html += `<div class="teach"><h2>✏️ Monivalintakysymykset</h2></div>`;
+    sec.quizzes.forEach((q, qi) => {
+      const multi = q.multi || false;
+      html += `<div class="qcard" id="qc-${q.id}">
+        <div class="q-head"><span class="q-num">#${qi+1}</span><span class="q-pts">1 p</span></div>
+        <div class="q-text">${esc(q.q)}</div>`;
+      if(multi) html += `<div class="q-multi-note">↳ Monivalinta — valitse kaikki oikeat</div>`;
+      html += `<div class="opts">`;
+      q.opts.forEach((o,oi) => {
+        html += `<div class="opt" id="opt-${q.id}-${oi}" onclick="selOpt('${q.id}',${oi},${multi})">
+          <div class="${multi?'chk':'dot'}"></div>
+          <div><code>${esc(o)}</code></div>
+        </div>`;
+      });
+      html += `</div>
+        <button class="check-btn" id="btn-${q.id}" onclick="chk('${q.id}')" disabled>Tarkista</button>
+        <div class="expl" id="expl-${q.id}"></div>
+      </div>`;
+    });
+
+    // Extra exercises
+    if (sec.extras && sec.extras.length) {
+      html += `<hr class="sep">`;
+      html += `<div class="teach"><h2>🧩 Lisäharjoitukset</h2></div>`;
+      sec.extras.forEach((ex, ei) => {
+        if (ex.type === 'fill') {
+          html += `<div class="qcard" id="exc-${ex.id}">
+            <div class="q-text">${ex.q}</div>
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+              <input class="fill-input" id="fi-${ex.id}" placeholder="${esc(ex.hint)}" onkeydown="if(event.key==='Enter')chkFill('${ex.id}')">
+              <button class="check-btn" onclick="chkFill('${ex.id}')">Tarkista</button>
+            </div>
+            <div class="fill-feedback" id="ff-${ex.id}"></div>
+          </div>`;
+        } else if (ex.type === 'match') {
+          html += `<div class="match-exercise" id="exc-${ex.id}">
+            <h3>${esc(ex.q)}</h3>
+            <div class="match-grid">`;
+          ex.pairs.forEach((p, pi) => {
+            html += `<div class="match-left">${esc(p.left)}</div>
+              <div class="match-arrow">→</div>
+              <select class="match-select" id="ms-${ex.id}-${pi}">
+                <option value="">Valitse...</option>`;
+            ex.shuffledRight.forEach(r => {
+              html += `<option value="${esc(r)}">${esc(r)}</option>`;
+            });
+            html += `</select>`;
+          });
+          html += `</div>
+            <button class="check-btn" onclick="chkMatch('${ex.id}')">Tarkista</button>
+            <div class="fill-feedback" id="ff-${ex.id}"></div>
+          </div>`;
+        }
+      });
+    }
+
+    // Code blocks
+    if (sec.code && sec.code.length) {
+      html += `<hr class="sep">`;
+      html += `<div class="teach"><h2>💻 Koodiratkaisut</h2></div>`;
+      sec.code.forEach((c, ci) => {
+        const cid = `code-${sec.id}-${ci}`;
+        const stepsHtml = c.steps && c.steps.length
+          ? `<div class="steps-block"><div class="steps-title">📋 Askel askeleelta</div><ol class="steps-list">${c.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`
+          : '';
+        html += `<div class="code-card">
+          <h3>${esc(c.title)}</h3>
+          ${c.task ? `<div class="task-desc">${c.task}</div>` : `<div class="desc">${esc(c.desc)}</div>`}
+          <button class="reveal-btn" onclick="togCode('${cid}',this)">Näytä ratkaisu</button>
+          <div class="hidden-block" id="${cid}">
+            <pre class="ex">${esc(c.code)}</pre>
+            ${stepsHtml}
+          </div>
+        </div>`;
+      });
+    }
+
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+function selOpt(qid, oi, multi) {
+  if (state[qid]?.done) return;
+  if (!state[qid]) state[qid] = {sel:[]};
+  const s = state[qid].sel;
+  if (multi) {
+    const idx = s.indexOf(oi);
+    if (idx>=0) s.splice(idx,1); else s.push(oi);
+  } else {
+    state[qid].sel = [oi];
+  }
+  // UI
+  const q = null; // find quiz
+  sections.forEach(sec => sec.quizzes.forEach(qq => { if(qq.id===qid) window._tmpq=qq; }));
+  const quiz = window._tmpq;
+  quiz.opts.forEach((_, i) => {
+    const el = document.getElementById(`opt-${qid}-${i}`);
+    el.classList.toggle('sel', state[qid].sel.includes(i));
+  });
+  document.getElementById(`btn-${qid}`).disabled = state[qid].sel.length === 0;
+}
+
+function chk(qid) {
+  if (state[qid]?.done) return;
+  let quiz;
+  sections.forEach(s => s.quizzes.forEach(q => { if(q.id===qid) quiz=q; }));
+  const sel = state[qid].sel;
+  const ok = sel.length === quiz.ans.length && sel.every(s => quiz.ans.includes(s));
+  state[qid].done = true;
+  if (ok) score++; else score--;
+  answered++;
+
+  const card = document.getElementById(`qc-${qid}`);
+  card.classList.add(ok?'correct':'wrong');
+  quiz.opts.forEach((_, i) => {
+    const el = document.getElementById(`opt-${qid}-${i}`);
+    el.classList.add('locked');
+    el.classList.remove('sel');
+    if (quiz.ans.includes(i)) el.classList.add('c-ok');
+    else if (sel.includes(i)) el.classList.add('c-no');
+  });
+  document.getElementById(`btn-${qid}`).style.display='none';
+  const expl = document.getElementById(`expl-${qid}`);
+  expl.className = `expl vis ${ok?'e-ok':'e-no'}`;
+  expl.textContent = (ok?'✓ ':'✗ ') + quiz.exp;
+  updateScore();
+}
+
+function chkFill(id) {
+  let ex;
+  sections.forEach(s => (s.extras||[]).forEach(e => { if(e.id===id) ex=e; }));
+  const inp = document.getElementById(`fi-${id}`);
+  const fb = document.getElementById(`ff-${id}`);
+  const val = inp.value.trim();
+  const ok = val.toLowerCase() === ex.answer.toLowerCase();
+  inp.classList.remove('f-ok','f-no');
+  inp.classList.add(ok?'f-ok':'f-no');
+  fb.className = `fill-feedback ${ok?'fb-ok':'fb-no'}`;
+  fb.textContent = ok ? '✓ Oikein!' : `✗ Oikea vastaus: ${ex.answer}`;
+}
+
+function chkMatch(id) {
+  let ex;
+  sections.forEach(s => (s.extras||[]).forEach(e => { if(e.id===id) ex=e; }));
+  let allOk = true;
+  ex.pairs.forEach((p, i) => {
+    const sel = document.getElementById(`ms-${id}-${i}`);
+    const ok = sel.value === p.right;
+    sel.classList.remove('m-ok','m-no');
+    sel.classList.add(ok?'m-ok':'m-no');
+    if (!ok) allOk = false;
+  });
+  const fb = document.getElementById(`ff-${id}`);
+  fb.className = `fill-feedback ${allOk?'fb-ok':'fb-no'}`;
+  fb.textContent = allOk ? '✓ Kaikki oikein!' : '✗ Tarkista punaisella merkityt.';
+}
+
+function togCode(id, btn) {
+  const el = document.getElementById(id);
+  el.classList.toggle('vis');
+  btn.textContent = el.classList.contains('vis') ? 'Piilota ratkaisu' : 'Näytä ratkaisu';
+}
+
+function resetAll() {
+  score = 0; answered = 0;
+  for (const k in state) delete state[k];
+  buildPanels();
+  updateScore();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// INIT
+buildTabs();
+buildPanels();
+updateScore();
+</script>
+</body>
+</html>
